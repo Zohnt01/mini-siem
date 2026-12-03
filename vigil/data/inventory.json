@@ -1,0 +1,10 @@
+{
+  "_comment": "Internal IP to hostname, for alert evidence.",
+  "10.0.0.5": "backup-01",
+  "10.0.0.10": "jumpbox-eu1",
+  "10.0.0.20": "prod-web-02",
+  "10.0.0.30": "dc01.corp.local",
+  "10.0.0.35": "fs01.corp.local",
+  "10.0.0.40": "prod-db-01",
+  "10.0.0.60": "ci-runner-01"
+}

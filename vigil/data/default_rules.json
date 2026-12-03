@@ -1,0 +1,253 @@
+[
+  {
+    "id": "BRUTE-FORCE",
+    "name": "Brute force: repeated auth failures",
+    "type": "threshold",
+    "description": "10+ failed logins from one source within 5m.",
+    "filter": {
+      "action": "login",
+      "outcome": "failure"
+    },
+    "group_by": [
+      "src_ip"
+    ],
+    "window_s": 300,
+    "threshold": 10,
+    "severity": 6.5,
+    "mitre": [
+      "T1110.001"
+    ],
+    "kill_chain": "Exploitation"
+  },
+  {
+    "id": "BRUTE-SUCCESS",
+    "name": "Brute force followed by successful login",
+    "type": "sequence",
+    "description": "8+ failed logins then a success from the same source within 15m.",
+    "filter": {
+      "action": "login",
+      "outcome": "failure"
+    },
+    "then": {
+      "action": "login",
+      "outcome": "success"
+    },
+    "group_by": [
+      "src_ip"
+    ],
+    "window_s": 900,
+    "threshold": 8,
+    "severity": 9.0,
+    "mitre": [
+      "T1110.001",
+      "T1078"
+    ],
+    "kill_chain": "Exploitation"
+  },
+  {
+    "id": "PASSWORD-SPRAY",
+    "name": "Password spray",
+    "type": "distinct",
+    "description": "Failed logins for 10+ distinct accounts from one source within 15m.",
+    "filter": {
+      "action": "login",
+      "outcome": "failure"
+    },
+    "group_by": [
+      "src_ip"
+    ],
+    "distinct_field": "user",
+    "window_s": 900,
+    "threshold": 10,
+    "severity": 7.0,
+    "mitre": [
+      "T1110.003"
+    ],
+    "kill_chain": "Exploitation"
+  },
+  {
+    "id": "PORT-SCAN",
+    "name": "TCP port scan",
+    "type": "distinct",
+    "description": "25+ distinct destination ports from one source within 60s.",
+    "filter": {
+      "source": "firewall"
+    },
+    "group_by": [
+      "src_ip"
+    ],
+    "distinct_field": "dst_port",
+    "window_s": 60,
+    "threshold": 25,
+    "severity": 4.5,
+    "mitre": [
+      "T1046"
+    ],
+    "kill_chain": "Reconnaissance"
+  },
+  {
+    "id": "WEB-SQLI",
+    "name": "SQL injection attempt",
+    "type": "match",
+    "description": "Request URL matches SQL injection signatures.",
+    "filter": {
+      "source": "web",
+      "url_regex": "(?i)(union(\\s|%20|\\+)+select|'(\\s|%20|\\+)*or(\\s|%20|\\+)+'?1'?(\\s|%20|\\+)*=|%27(%20|\\+)*or(%20|\\+)|sleep\\(\\d+\\)|sleep%28|information_schema|benchmark\\(|;(\\s|%20)*drop(\\s|%20)+table)"
+    },
+    "group_by": [
+      "src_ip"
+    ],
+    "window_s": 600,
+    "severity": 8.0,
+    "mitre": [
+      "T1190"
+    ],
+    "kill_chain": "Exploitation"
+  },
+  {
+    "id": "WEB-TRAVERSAL",
+    "name": "Path traversal attempt",
+    "type": "match",
+    "description": "Request URL matches directory traversal or sensitive-file signatures.",
+    "filter": {
+      "source": "web",
+      "url_regex": "(?i)(\\.\\./|\\.\\.%2f|%2e%2e(/|%2f)|/etc/passwd|win\\.ini|boot\\.ini)"
+    },
+    "group_by": [
+      "src_ip"
+    ],
+    "window_s": 600,
+    "severity": 7.5,
+    "mitre": [
+      "T1190"
+    ],
+    "kill_chain": "Exploitation"
+  },
+  {
+    "id": "WEB-SCANNER",
+    "name": "Web content discovery",
+    "type": "threshold",
+    "description": "40+ HTTP 4xx/5xx responses to one source within 60s.",
+    "filter": {
+      "source": "web",
+      "status_gte": 400
+    },
+    "group_by": [
+      "src_ip"
+    ],
+    "window_s": 60,
+    "threshold": 40,
+    "severity": 4.0,
+    "mitre": [
+      "T1595.003"
+    ],
+    "kill_chain": "Reconnaissance"
+  },
+  {
+    "id": "NEW-ACCOUNT",
+    "name": "Local user account created",
+    "type": "match",
+    "description": "Windows EventID 4720.",
+    "filter": {
+      "source": "windows",
+      "event_id": 4720
+    },
+    "group_by": [
+      "user"
+    ],
+    "window_s": 0,
+    "severity": 5.0,
+    "confidence": 0.7,
+    "mitre": [
+      "T1136.001"
+    ],
+    "kill_chain": "Installation"
+  },
+  {
+    "id": "ADMIN-GROUP-ADD",
+    "name": "Member added to privileged group",
+    "type": "match",
+    "description": "Windows EventID 4732 for Administrators, Domain Admins or Enterprise Admins.",
+    "filter": {
+      "source": "windows",
+      "event_id": 4732,
+      "group_in": [
+        "Administrators",
+        "Domain Admins",
+        "Enterprise Admins"
+      ]
+    },
+    "group_by": [
+      "user"
+    ],
+    "window_s": 0,
+    "severity": 8.5,
+    "mitre": [
+      "T1098"
+    ],
+    "kill_chain": "Installation"
+  },
+  {
+    "id": "SSH-AUTH-FAIL",
+    "name": "SSH auth failures",
+    "type": "threshold",
+    "description": "3+ failed SSH logins from one source within 10m.",
+    "filter": {
+      "source": "auth",
+      "outcome": "failure"
+    },
+    "group_by": [
+      "src_ip"
+    ],
+    "window_s": 600,
+    "threshold": 3,
+    "severity": 2.0,
+    "mitre": [
+      "T1110.001"
+    ],
+    "kill_chain": "Delivery",
+    "informational": true
+  },
+  {
+    "id": "WEB-PROBE",
+    "name": "Sensitive path probe",
+    "type": "match",
+    "description": "4xx/5xx response to a commonly targeted path (/.env, /.git/, wp-login.php, ...).",
+    "filter": {
+      "source": "web",
+      "status_gte": 400,
+      "url_regex": "(?i)(/\\.env|/\\.git/|wp-login\\.php|xmlrpc\\.php|phpmyadmin|/actuator/|eval-stdin\\.php|/\\.aws/|/cgi-bin/|/boaform/|server-status)"
+    },
+    "group_by": [
+      "src_ip"
+    ],
+    "window_s": 3600,
+    "severity": 2.5,
+    "mitre": [
+      "T1595.002"
+    ],
+    "kill_chain": "Reconnaissance",
+    "informational": true
+  },
+  {
+    "id": "FW-INBOUND-DENY",
+    "name": "Inbound connections denied",
+    "type": "threshold",
+    "description": "3+ denied inbound connections from one source within 10m.",
+    "filter": {
+      "source": "firewall",
+      "outcome": "blocked"
+    },
+    "group_by": [
+      "src_ip"
+    ],
+    "window_s": 600,
+    "threshold": 3,
+    "severity": 1.5,
+    "mitre": [
+      "T1046"
+    ],
+    "kill_chain": "Reconnaissance",
+    "informational": true
+  }
+]
