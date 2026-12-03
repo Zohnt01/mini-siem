@@ -1,4 +1,0 @@
-indicator,type,confidence,source,description
-203.0.113.77/32,ip,85,sample-feed,Reported for SSH brute forcing (sample data)
-203.0.113.140/32,ip,70,sample-feed,Seen running sqlmap against many sites (sample data)
-203.0.113.240/28,cidr,40,sample-feed,Hosting range with frequent abuse reports (sample data)
