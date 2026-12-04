@@ -117,7 +117,7 @@ tests/           unit and end-to-end tests
 
 ## About this project
 
-I'm currently working on extending the detection rules.
+Built with Claude's help. I'm working through how each part works and extending it, starting with the detection rules.
 
 ## Next steps
 
